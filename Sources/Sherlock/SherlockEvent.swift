@@ -7,8 +7,8 @@ public enum SherlockSubmissionStatus: String, Sendable, Equatable, Decodable {
 }
 
 public enum SherlockEvent: Sendable, Equatable {
-    case submitted(url: URL?, status: SherlockSubmissionStatus)
-    case statusLoaded(SherlockSubmissionStatus)
+    case submitted(url: URL?)
+    case loaded(SherlockSubmissionStatus)
     case dismissed
 }
 

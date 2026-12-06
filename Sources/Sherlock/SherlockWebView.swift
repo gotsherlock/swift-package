@@ -19,7 +19,7 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 }
 
 private enum WebBridgeMessage: Decodable {
-    case submitted(url: URL?, status: SherlockSubmissionStatus)
+    case submitted(url: URL?)
     case status(SherlockSubmissionStatus)
 
     private enum CodingKeys: String, CodingKey {
@@ -38,8 +38,7 @@ private enum WebBridgeMessage: Decodable {
         switch try container.decode(EventKind.self, forKey: .event) {
         case .submitted:
             let url = try container.decodeIfPresent(String.self, forKey: .url).flatMap(URL.init(string:))
-            let status = try container.decodeIfPresent(SherlockSubmissionStatus.self, forKey: .status) ?? .pending
-            self = .submitted(url: url, status: status)
+            self = .submitted(url: url)
         case .status:
             self = .status(try container.decode(SherlockSubmissionStatus.self, forKey: .status))
         }
@@ -118,10 +117,10 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         }
 
         switch bridgeMessage {
-        case .submitted(let url, let status):
-            onEvent?(.submitted(url: url, status: status))
+        case .submitted(let url):
+            onEvent?(.submitted(url: url))
         case .status(let status):
-            onEvent?(.statusLoaded(status))
+            onEvent?(.loaded(status))
         }
     }
 
