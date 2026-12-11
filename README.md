@@ -32,11 +32,18 @@ struct ContentView: View {
         .sherlockSubmitSheet(
             isPresented: $showSubmit,
             formID: "<form-id>",
-            userID: "<user-id>"
-        ) { event in
-            if case .submitted(let url, let status) = event {
-                print(url ?? "", status)
+            userID: "<user-id>",
+            onEvent: { event in
+                if case .submitted(let url) = event {
+                    print(url ?? "")
+                }
             }
+        ) {
+            LinearGradient(
+                colors: [.mint.opacity(0.2), .white],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
     }
 }

@@ -54,12 +54,13 @@ enum SherlockLoadState: Equatable {
 @MainActor
 final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static let messageHandlerName = "sherlock"
-    static let portalBackgroundColor = UIColor(
-        red: 0xfd / 255,
-        green: 0xfd / 255,
-        blue: 0xfd / 255,
-        alpha: 1
-    )
+    private static let transparentBackgroundScript = """
+    (() => {
+        const style = document.createElement("style");
+        style.textContent = ":root, body, .submit-page { background: transparent !important; }";
+        (document.head ?? document.documentElement).appendChild(style);
+    })();
+    """
 
     let configuration: SherlockConfiguration
     let webView: WKWebView
@@ -74,6 +75,13 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
 
         let webConfiguration = WKWebViewConfiguration()
         webConfiguration.allowsInlineMediaPlayback = true
+        webConfiguration.userContentController.addUserScript(
+            WKUserScript(
+                source: Self.transparentBackgroundScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
 
         self.webView = WKWebView(frame: .zero, configuration: webConfiguration)
         super.init()
@@ -83,9 +91,9 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
             name: Self.messageHandlerName
         )
 
-        webView.backgroundColor = Self.portalBackgroundColor
+        webView.backgroundColor = .clear
         webView.isOpaque = false
-        webView.scrollView.backgroundColor = Self.portalBackgroundColor
+        webView.scrollView.backgroundColor = .clear
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
         webView.navigationDelegate = self
@@ -98,6 +106,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     }
 
     func teardown() {
+        webView.configuration.userContentController.removeAllUserScripts()
         webView.configuration.userContentController.removeScriptMessageHandler(
             forName: Self.messageHandlerName
         )

@@ -5,12 +5,12 @@ public enum SherlockSubmitBehavior: Sendable, Equatable {
     case dismiss
 }
 
-public struct SherlockConfiguration: Sendable, Equatable {
-    public let formID: String
-    public let userID: String
-    public let submitBehavior: SherlockSubmitBehavior
+struct SherlockConfiguration: Sendable, Equatable {
+    let formID: String
+    let userID: String
+    let submitBehavior: SherlockSubmitBehavior
 
-    public init(
+    init(
         formID: String,
         userID: String,
         submitBehavior: SherlockSubmitBehavior = .showStatus
@@ -20,7 +20,7 @@ public struct SherlockConfiguration: Sendable, Equatable {
         self.submitBehavior = submitBehavior
     }
 
-    public var submitURL: URL {
+    var submitURL: URL {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "portal.gotsherlock.com"
