@@ -94,6 +94,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         webView.backgroundColor = .clear
         webView.isOpaque = false
         webView.scrollView.backgroundColor = .clear
+        webView.scrollView.bounces = false
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
         webView.navigationDelegate = self
