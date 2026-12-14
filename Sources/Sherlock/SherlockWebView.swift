@@ -52,7 +52,7 @@ enum SherlockLoadState: Equatable {
 }
 
 @MainActor
-final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIScrollViewDelegate {
     static let messageHandlerName = "sherlock"
     private static let transparentBackgroundScript = """
     (() => {
@@ -95,10 +95,34 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         webView.isOpaque = false
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.bounces = false
+        webView.scrollView.delegate = self
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
         webView.navigationDelegate = self
         webView.uiDelegate = self
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardFrameChanged),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+    }
+
+    private var keyboardVisible = false
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if keyboardVisible && scrollView.contentOffset != .zero {
+            scrollView.contentOffset = .zero
+        }
+    }
+
+    @objc private func keyboardFrameChanged(_ notification: Notification) {
+        guard let window = webView.window,
+              let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let keyboard = webView.convert(frame, from: window.screen.coordinateSpace)
+        let height = min(webView.bounds.height, max(0, keyboard.minY))
+        keyboardVisible = height < webView.bounds.height
+        webView.evaluateJavaScript("window.sherlockKeyboardTop?.(\(height))")
     }
 
     func load() {
@@ -111,6 +135,8 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         webView.configuration.userContentController.removeScriptMessageHandler(
             forName: Self.messageHandlerName
         )
+        NotificationCenter.default.removeObserver(self)
+        webView.scrollView.delegate = nil
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
     }

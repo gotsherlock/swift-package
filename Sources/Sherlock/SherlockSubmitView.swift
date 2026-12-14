@@ -50,7 +50,7 @@ struct SherlockSubmitView<Background: View>: View {
                         onEvent: handleEvent,
                         onError: onError
                     )
-                    .ignoresSafeArea(.container, edges: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
 
                     ProgressView()
                         .tint(Color(red: 0x60 / 255, green: 0x60 / 255, blue: 0x60 / 255))
@@ -60,7 +60,7 @@ struct SherlockSubmitView<Background: View>: View {
                         onEvent: handleEvent,
                         onError: onError
                     )
-                    .ignoresSafeArea(.container, edges: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
                 case .failed(let error):
                     VStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
@@ -79,6 +79,7 @@ struct SherlockSubmitView<Background: View>: View {
                     .padding(.horizontal, 24)
                 }
             }
+            .ignoresSafeArea(.keyboard)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -97,6 +98,7 @@ struct SherlockSubmitView<Background: View>: View {
                 onEvent?(.dismissed)
             }
         }
+        .ignoresSafeArea(.keyboard)
     }
 
     private func handleEvent(_ event: SherlockEvent) {
