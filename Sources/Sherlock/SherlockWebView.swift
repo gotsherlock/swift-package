@@ -146,9 +146,11 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         if height < webView.bounds.height {
             if lockedContentOffset == nil {
                 lockedContentOffset = webView.scrollView.contentOffset
+                webView.scrollView.isScrollEnabled = false
             }
         } else {
             lockedContentOffset = nil
+            webView.scrollView.isScrollEnabled = true
         }
         webView.evaluateJavaScript("window.sherlockKeyboardTop?.(\(height))")
     }
