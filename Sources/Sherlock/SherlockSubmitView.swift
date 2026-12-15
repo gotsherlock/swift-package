@@ -117,6 +117,7 @@ public extension View {
         isPresented: Binding<Bool>,
         formID: String,
         userID: String,
+        returnURL: URL,
         submitBehavior: SherlockSubmitBehavior = .showStatus,
         onEvent: (@MainActor (SherlockEvent) -> Void)? = nil,
         onError: (@MainActor (SherlockError) -> Void)? = nil
@@ -125,6 +126,7 @@ public extension View {
             isPresented: isPresented,
             formID: formID,
             userID: userID,
+            returnURL: returnURL,
             submitBehavior: submitBehavior,
             onEvent: onEvent,
             onError: onError
@@ -137,6 +139,7 @@ public extension View {
         isPresented: Binding<Bool>,
         formID: String,
         userID: String,
+        returnURL: URL,
         submitBehavior: SherlockSubmitBehavior = .showStatus,
         onEvent: (@MainActor (SherlockEvent) -> Void)? = nil,
         onError: (@MainActor (SherlockError) -> Void)? = nil,
@@ -147,6 +150,7 @@ public extension View {
                 configuration: SherlockConfiguration(
                     formID: formID,
                     userID: userID,
+                    returnURL: returnURL,
                     submitBehavior: submitBehavior
                 ),
                 onEvent: onEvent,

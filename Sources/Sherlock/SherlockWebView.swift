@@ -21,6 +21,7 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 private enum WebBridgeMessage: Decodable {
     case submitted(url: URL?)
     case status(SherlockSubmissionStatus)
+    case loggingIn(url: URL)
 
     private enum CodingKeys: String, CodingKey {
         case event
@@ -31,6 +32,7 @@ private enum WebBridgeMessage: Decodable {
     private enum EventKind: String, Decodable {
         case submitted
         case status
+        case loggingIn
     }
 
     init(from decoder: Decoder) throws {
@@ -41,6 +43,8 @@ private enum WebBridgeMessage: Decodable {
             self = .submitted(url: url)
         case .status:
             self = .status(try container.decode(SherlockSubmissionStatus.self, forKey: .status))
+        case .loggingIn:
+            self = .loggingIn(url: try container.decode(URL.self, forKey: .url))
         }
     }
 }
@@ -106,9 +110,22 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
             name: UIResponder.keyboardWillChangeFrameNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applicationDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
     }
 
     private var keyboardVisible = false
+    private var needsReloadOnActive = false
+
+    @objc private func applicationDidBecomeActive() {
+        guard needsReloadOnActive else { return }
+        needsReloadOnActive = false
+        load()
+    }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if keyboardVisible && scrollView.contentOffset != .zero {
@@ -157,6 +174,9 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
             onEvent?(.submitted(url: url))
         case .status(let status):
             onEvent?(.loaded(status))
+        case .loggingIn(let url):
+            needsReloadOnActive = true
+            UIApplication.shared.open(url)
         }
     }
 
