@@ -129,8 +129,12 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if keyboardVisible && scrollView.contentOffset != .zero {
-            scrollView.contentOffset = .zero
+            scrollView.setContentOffset(.zero, animated: false)
         }
+    }
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+        nil
     }
 
     @objc private func keyboardFrameChanged(_ notification: Notification) {
