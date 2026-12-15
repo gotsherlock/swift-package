@@ -65,7 +65,7 @@ struct SherlockSubmitView<Background: View>: View {
                         onEvent: handleEvent,
                         onError: onError
                     )
-                    .ignoresSafeArea(edges: .bottom)
+                    .ignoresSafeArea()
 
                     if session.state == .loading {
                         ProgressView()

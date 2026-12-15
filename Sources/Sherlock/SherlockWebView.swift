@@ -99,6 +99,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         webView.isOpaque = false
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.bounces = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .automatic
         webView.scrollView.delegate = self
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
@@ -118,7 +119,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         )
     }
 
-    private var keyboardVisible = false
+    private var lockedContentOffset: CGPoint?
     private var needsReloadOnActive = false
 
     @objc private func applicationDidBecomeActive() {
@@ -128,8 +129,8 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if keyboardVisible && scrollView.contentOffset != .zero {
-            scrollView.setContentOffset(.zero, animated: false)
+        if let lockedContentOffset, scrollView.contentOffset != lockedContentOffset {
+            scrollView.setContentOffset(lockedContentOffset, animated: false)
         }
     }
 
@@ -142,7 +143,13 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
               let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
         let keyboard = webView.convert(frame, from: window.screen.coordinateSpace)
         let height = min(webView.bounds.height, max(0, keyboard.minY))
-        keyboardVisible = height < webView.bounds.height
+        if height < webView.bounds.height {
+            if lockedContentOffset == nil {
+                lockedContentOffset = webView.scrollView.contentOffset
+            }
+        } else {
+            lockedContentOffset = nil
+        }
         webView.evaluateJavaScript("window.sherlockKeyboardTop?.(\(height))")
     }
 
