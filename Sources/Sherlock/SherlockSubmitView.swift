@@ -43,25 +43,7 @@ struct SherlockSubmitView<Background: View>: View {
             ZStack {
                 background.ignoresSafeArea()
 
-                switch session.loadState {
-                case .loading:
-                    SherlockWebView(
-                        session: session,
-                        onEvent: handleEvent,
-                        onError: onError
-                    )
-                    .ignoresSafeArea(edges: .bottom)
-
-                    ProgressView()
-                        .tint(Color(red: 0x60 / 255, green: 0x60 / 255, blue: 0x60 / 255))
-                case .loaded:
-                    SherlockWebView(
-                        session: session,
-                        onEvent: handleEvent,
-                        onError: onError
-                    )
-                    .ignoresSafeArea(edges: .bottom)
-                case .failed(let error):
+                if case .failed(let error) = session.state {
                     VStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
                             .font(.system(size: 28, weight: .medium))
@@ -77,6 +59,18 @@ struct SherlockSubmitView<Background: View>: View {
                         .tint(Color(red: 0x18 / 255, green: 0x18 / 255, blue: 0x18 / 255))
                     }
                     .padding(.horizontal, 24)
+                } else {
+                    SherlockWebView(
+                        session: session,
+                        onEvent: handleEvent,
+                        onError: onError
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+
+                    if session.state == .loading {
+                        ProgressView()
+                            .tint(Color(red: 0x60 / 255, green: 0x60 / 255, blue: 0x60 / 255))
+                    }
                 }
             }
             .ignoresSafeArea(.keyboard)

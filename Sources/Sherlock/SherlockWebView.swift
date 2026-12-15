@@ -49,7 +49,7 @@ private enum WebBridgeMessage: Decodable {
     }
 }
 
-enum SherlockLoadState: Equatable {
+enum SherlockState: Equatable {
     case loading
     case loaded
     case failed(SherlockError)
@@ -69,7 +69,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     let configuration: SherlockConfiguration
     let webView: WKWebView
 
-    @Published private(set) var loadState: SherlockLoadState = .loading
+    @Published private(set) var state: SherlockState = .loading
 
     var onEvent: (@MainActor (SherlockEvent) -> Void)?
     var onError: (@MainActor (SherlockError) -> Void)?
@@ -124,7 +124,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     @objc private func applicationDidBecomeActive() {
         guard needsReloadOnActive else { return }
         needsReloadOnActive = false
-        load()
+        webView.reload()
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -147,7 +147,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     }
 
     func load() {
-        loadState = .loading
+        state = .loading
         webView.load(URLRequest(url: configuration.submitURL))
     }
 
@@ -210,7 +210,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
            let httpResponse = navigationResponse.response as? HTTPURLResponse,
            httpResponse.statusCode == 404 || httpResponse.statusCode >= 500 {
             let error = SherlockError.httpError(statusCode: httpResponse.statusCode)
-            loadState = .failed(error)
+            state = .failed(error)
             onError?(error)
             decisionHandler(.cancel)
             return
@@ -220,7 +220,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        loadState = .loaded
+        state = .loaded
     }
 
     func webView(
@@ -261,7 +261,7 @@ final class SherlockWebViewSession: NSObject, ObservableObject, WKNavigationDele
         }
 
         let portalError = SherlockError.loadFailed(description: error.localizedDescription)
-        loadState = .failed(portalError)
+        state = .failed(portalError)
         onError?(portalError)
     }
 
