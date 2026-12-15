@@ -7,13 +7,13 @@ iOS 16+ Swift Package for embedding Sherlock submission forms.
 In Xcode: **File → Add Package Dependencies…** and enter:
 
 ```text
-https://github.com/adenalhardan/sherlock-swift-package
+https://github.com/gotsherlock/swift-package
 ```
 
 Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/adenalhardan/sherlock-swift-package.git", from: "0.0.1")
+.package(url: "https://github.com/gotsherlock/swift-package.git", from: "0.0.10")
 ```
 
 ## Usage
@@ -33,6 +33,7 @@ struct ContentView: View {
             isPresented: $showSubmit,
             formID: "<form-id>",
             userID: "<user-id>",
+            returnURL: URL(string: "myapp://sherlock")!,
             onEvent: { event in
                 if case .submitted(let url) = event {
                     print(url ?? "")
@@ -48,5 +49,7 @@ struct ContentView: View {
     }
 }
 ```
+
+Pass a custom URL scheme registered in your app’s `Info.plist` or a Universal Link as `returnURL` so users are redirected back to your app after logging in with TikTok.
 
 Pass `submitBehavior: .dismiss` to close the sheet automatically after submission.
